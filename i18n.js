@@ -9,7 +9,15 @@
     "الصيانة": "Maintenance", "الحسابات": "Accounts", "التقارير": "Reports", "الإعدادات": "Settings",
     "كل الفروع": "All branches", "تسجيل الخروج": "Log out", "خروج": "Log out", "النسخة": "Version",
     "المالك": "Owner", "كاشير": "Cashier", "فني صيانة": "Technician", "مستخدم": "User",
-    /* --- home wall --- */
+    /* --- suppliers / receipts / accounts sides --- */
+    "الموردون": "Suppliers", "الاستلامات": "Stock receipts", "استلام بضاعة": "Receive stock",
+    "العملاء": "Customers", "كشف الموردين": "Suppliers list", "كشف العملاء": "Customers list",
+    "تحميل الباركودات": "Download barcodes", "طباعة كل الباركودات": "Print all barcodes",
+    "اسم المورد": "Supplier name", "بدون مورد": "No supplier", "التكلفة": "Cost",
+    "عدد القطع": "Pieces", "طباعة الكشف": "Print list", "كشف حساب": "Statement",
+    "الوارد": "Incoming", "الصادر": "Outgoing", "حركة واردة": "Incoming", "حركة صادرة": "Outgoing",
+    "المورد": "Supplier", "الاستلام": "Receipt", "استلام جديد": "New receipt",
+        /* --- home wall --- */
     "النهاردة": "Today", "فواتير": "invoices", "متابعة الفاتورة": "Open invoice",
     "مسح باركود": "Scan barcode", "متاح": "in stock", "الفاتورة": "Invoice",
     /* --- common --- */

@@ -54,7 +54,7 @@
   function isToday(iso) { return dayKey(iso) === dayKey(nowISO()); }
 
   /* ---------------- store ---------------- */
-  var LISTS = ["branches", "users", "categories", "products", "pieces", "sales", "maint", "entries"];
+  var LISTS = ["branches", "users", "categories", "products", "pieces", "sales", "maint", "entries", "receipts", "suppliers"];
   function ensureShape(db) {
     if (!db || typeof db !== "object") return db;
     LISTS.forEach(function (k) { if (!Array.isArray(db[k])) db[k] = []; });
@@ -120,6 +120,7 @@
 
   /* ---------------- icons ---------------- */
   var ICONS = {
+    truck: '<path d="M3 6h11v10H3zM14 10h3.5l3.5 3.5V16h-7z"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17.5" cy="18.5" r="1.6"/>',
     dash: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/>',
     pos: '<path d="M6 3h12l1 5H5zM5 8h14v13H5zM9 12h6"/>',
     box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',
@@ -320,6 +321,8 @@
     { id: "dashboard", label: "لوحة التحكم", ic: "dash" },
     { id: "pos", label: "نقطة البيع", ic: "pos" },
     { id: "products", label: "المنتجات", ic: "box" },
+    { id: "receipts", label: "الاستلامات", ic: "down" },
+    { id: "suppliers", label: "الموردون", ic: "truck" },
     { id: "maintenance", label: "الصيانة", ic: "wrench" },
     { id: "accounts", label: "الحسابات", ic: "wallet" },
     { id: "reports", label: "التقارير", ic: "chart" },
@@ -410,6 +413,7 @@
     if (!view) return;
     var fn = {
       dashboard: window.ViewDashboard, pos: window.ViewPOS, products: window.ViewProducts,
+      receipts: window.ViewReceipts, suppliers: window.ViewSuppliers,
       maintenance: window.ViewMaint, accounts: window.ViewAccounts, reports: window.ViewReports,
       settings: window.ViewSettings
     }[APP.route];
@@ -458,42 +462,35 @@
   window.ViewDashboard = function () {
     var k = kpiToday();
     var pend = branchScope(APP.db.maint.filter(function (m) { return m.status === "pending"; }));
-    var prods = APP.db.products.filter(function (p) { return p.active !== false; });
     var hh = new Date().getHours();
     var greet = hh < 12 ? L("صباح الخير، ", "Good morning, ") : L("مساء الخير، ", "Good evening, ");
     var first = (APP.user.name || "").split(" ")[0];
 
-    var CATC = { b: "c-b", o: "c-o", t: "c-t", v: "c-v", g: "c-g", y: "c-y", r: "c-r" };
-    function tile(p) {
-      var st = stockOf(p.id);
-      var c = catById(p.categoryId);
-      var cc = c && CATC[c.color] ? CATC[c.color] : "c-b";
-      return '<button class="wtile' + (st === 0 ? " out" : "") + '" data-add="' + esc(p.id) + '">' +
-        '<span class="w-cat ' + cc + '"><span class="dot"></span>' + esc(c ? c.name : "بدون فئة") + '</span>' +
-        '<span class="w-nm">' + esc(p.name) + '</span>' +
-        '<span class="w-foot"><span class="w-pr num">' + money0(p.price) + '</span>' +
-        '<span class="w-st' + (st <= 2 ? " low" : "") + '">' + (st > 0 ? st + " متاح" : "خلص") + '</span></span>' +
-        '</button>';
-    }
-
     var Q = [
-      { id: "pos", cls: "pos", ic: "scan" }, { id: "products", cls: "prd", ic: "box" },
-      { id: "maintenance", cls: "mnt", ic: "wrench" }, { id: "accounts", cls: "acc", ic: "wallet" },
-      { id: "reports", cls: "rep", ic: "chart" }, { id: "settings", cls: "set", ic: "gear" }
-    ];
+      { id: "pos", cls: "sale", ic: "pos" },
+      { id: "products", cls: "prd", ic: "box" },
+      { id: "maintenance", cls: "mnt", ic: "wrench" },
+      { id: "accounts", cls: "acc", ic: "wallet" },
+      { id: "reports", cls: "rep", ic: "chart" },
+      { id: "settings", cls: "set", ic: "gear" }
+    ].filter(function (q) { return can(q.id); });
     function navLabel(id) { var n = NAV.filter(function (x) { return x.id === id; })[0]; return n ? n.label : id; }
+    function tile(q) {
+      return '<a class="ltile" href="#/' + q.id + '">' +
+        '<span class="lic ' + q.cls + '">' + icon(q.ic) + '</span>' +
+        '<span class="lt-nm">' + esc(navLabel(q.id)) + '</span></a>';
+    }
+    var right = Q.slice(0, 3), left = Q.slice(3);
 
-    return '<div class="walltop">' +
-        '<div class="greet"><span class="g1">' + esc(APP.db.settings.storeName) + '</span>' +
-          '<span class="g2">' + greet + '<b>' + esc(first) + '</b></span></div>' +
-        '<div class="qacts">' + Q.filter(function (q) { return can(q.id); }).map(function (q) {
-          return '<a class="qact ' + q.cls + '" href="#/' + q.id + '" title="' + esc(navLabel(q.id)) + '" aria-label="' + esc(navLabel(q.id)) + '">' + icon(q.ic) + '</a>';
-        }).join("") + '</div>' +
+    return '<div class="gline">' +
+        '<span class="g1">' + esc(APP.db.settings.storeName) + '</span>' +
+        '<span class="g2">' + greet + '<b>' + esc(first) + '</b></span>' +
       '</div>' +
 
-      '<div class="wallwrap">' +
-        '<div class="wall">' + prods.map(tile).join("") + '<div class="apple-hole"></div></div>' +
-        '<div class="apple-fixed" aria-hidden="true">' + appleMark() + '</div>' +
+      '<div class="launch">' +
+        '<div class="lcol">' + right.map(tile).join("") + '</div>' +
+        '<div class="apple-center" aria-hidden="true">' + appleMark() + '</div>' +
+        '<div class="lcol">' + left.map(tile).join("") + '</div>' +
       '</div>' +
 
       '<div class="wallbar">' +
@@ -508,40 +505,12 @@
       '</div>';
   };
 
-  /* wall: tap a tile to drop it on the invoice */
   window.afterRender = window.afterRender || {};
   window.afterRender.dashboard = function (view) {
-    function syncBar() {
-      var n = APP.cart.length;
-      var tot = APP.cart.reduce(function (a, l) { return a + l.price * (l.qty || 1); }, 0);
-      var c = view.querySelector("#wb-count"); if (c) c.textContent = n;
-      var t = view.querySelector("#wb-tot"); if (t) t.textContent = money0(tot);
-      var bar = view.querySelector(".wallbar"); if (bar) bar.classList.toggle("has", n > 0);
-    }
-    function placeApple() {
-      var wrap = view.querySelector(".wallwrap"), hole = view.querySelector(".apple-hole"), badge = view.querySelector(".apple-fixed");
-      if (!wrap || !hole || !badge) return;
-      var hr = hole.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-      if (hr.height < 4) return;
-      badge.style.left = (hr.left - wr.left + hr.width / 2) + "px";
-      badge.style.top = (hr.top - wr.top + hr.height / 2) + "px";
-    }
-    placeApple();
-    if (window.__appleResize) window.removeEventListener("resize", window.__appleResize);
-    window.__appleResize = placeApple;
-    window.addEventListener("resize", placeApple);
-    view.addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("[data-add]") : null;
-      if (!b) return;
-      var p = prodById(b.dataset.add);
-      if (!p) return;
-      if (APP.addProduct && APP.addProduct(p)) {
-        syncBar();
-        b.classList.add("added");
-        setTimeout(function () { b.classList.remove("added"); }, 320);
-      }
-    });
-    syncBar();
+    var n = APP.cart.length;
+    var tot = APP.cart.reduce(function (a, l) { return a + l.price * (l.qty || 1); }, 0);
+    var c = view.querySelector("#wb-count"); if (c) c.textContent = n;
+    var t = view.querySelector("#wb-tot"); if (t) t.textContent = money0(tot);
   };
 
   /* ---------------- demo data ---------------- */
@@ -579,9 +548,16 @@
         APP.db.pieces.push({ id: uid("pc"), code: nextPieceCode(), productId: p.id, price: p.price, branchId: br.id, status: "in", createdAt: nowISO() });
       }
     });
+    /* suppliers */
+    [["شركة النور للاكسسوارات", "01001234567", "جملة شواحن ووصلات"],
+     ["مؤسسة السعد للتوكيلات", "01122334455", "موبايلات وسامسونج"]].forEach(function (x) {
+      if (!APP.db.suppliers.some(function (s) { return s.name === x[0]; }))
+        APP.db.suppliers.push({ id: uid("sup"), name: x[0], phone: x[1], company: x[2], note: "", createdAt: nowISO() });
+    });
     /* realistic starting numbers for the demo */
     APP.db.seq.sale = 1000;
     APP.db.seq.maint = 40;
+    APP.db.seq.receipt = 100;
     /* a couple of sales today */
     for (var s = 0; s < 3; s++) {
       var picks = APP.db.products.map(function (p) {
@@ -645,6 +621,19 @@
     }
     renderAuth();
   };
+
+  function downloadCSV(filename, rows) {
+    var csv = "\ufeff" + rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(",");
+    }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  }
+  APP.downloadCSV = downloadCSV;
 
   APP.helpers = { L: L, esc: esc, money: money, money0: money0, num: num, uid: uid, fmtDate: fmtDate, fmtTime: fmtTime, fmtDT: fmtDT, sum: sum, startOfDay: startOfDay, daysAgo: daysAgo, isToday: isToday, dayKey: dayKey, pad: pad, nowISO: nowISO, nextNo: nextNo, nextPieceCode: nextPieceCode, catName: catName, prodById: prodById, catById: catById, branchName: branchName, branchById: branchById, branchLabel: branchLabel, inStock: inStock, stockOf: stockOf, freePiece: freePiece, branchScope: branchScope };
 })();

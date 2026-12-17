@@ -51,6 +51,22 @@
     doPrint(html);
   };
 
+  /* ---------- generic A4 table (lists / statements) ---------- */
+  APP.printTable = function (title, sub, head, rows, footNote) {
+    var style = '<style>@page{size:A4;margin:12mm}body{font-family:Almarai,sans-serif;color:#0A0A0B;margin:0}' +
+      '.pt{padding:0}.pt h1{font-size:17px;margin:0 0 3px;font-weight:800}.pt .sub{font-size:11px;color:#6B7280;margin-bottom:12px}' +
+      '.pt table{width:100%;border-collapse:collapse;font-size:11px}.pt th{text-align:start;border-bottom:1px solid #D1D5DB;padding:7px 5px;font-size:10px;color:#6B7280;font-weight:700}' +
+      '.pt td{border-bottom:1px solid #EEF0F3;padding:7px 5px}.pt td.n{font-variant-numeric:tabular-nums;font-weight:700}' +
+      '.pt tfoot td{border-top:1px solid #D1D5DB;border-bottom:0;font-weight:800;padding-top:9px}' +
+      '.pt .ft{margin-top:16px;font-size:10px;color:#9CA3AF;display:flex;justify-content:space-between}</style>';
+    var html = style + '<div class="pt"><h1>' + esc(title) + '</h1><div class="sub">' + esc(sub || "") + '</div>' +
+      '<table><thead><tr>' + head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return '<td class="' + (i === r.length - 1 ? "n" : "") + '">' + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
+      "</tbody></table>" +
+      '<div class="ft"><span>' + esc(APP.db.settings.storeName) + (footNote ? " · " + esc(footNote) : "") + "</span><span>" + H.fmtDate(H.nowISO()) + "</span></div></div>";
+    doPrint(html);
+  };
+
   /* ---------- receipt ---------- */
   function receiptHTML(sale) {
     var s = APP.db.settings;

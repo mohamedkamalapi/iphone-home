@@ -13,7 +13,7 @@
     { name: "مرتبات", type: "out", hint: "مرتبات الفريق" }
   ];
   APP.ACC_CATS = CATS;
-  var AV = { tab: "all", range: 30 };
+  var AV = { tab: "all", range: 30, side: "in" };
   APP.AV = AV;
 
   function catMeta(name) { return CATS.filter(function (c) { return c.name === name; })[0] || { type: "in", hint: "" }; }
@@ -21,18 +21,25 @@
   function inRange(ts) { return new Date(ts) >= H.daysAgo(AV.range); }
 
   window.ViewAccounts = function () {
-    var all = H.branchScope(APP.db.entries).filter(function (e) { return inRange(e.ts); });
-    var ins = all.filter(function (e) { return e.type === "in"; });
-    var outs = all.filter(function (e) { return e.type === "out"; });
+    var allAll = H.branchScope(APP.db.entries).filter(function (e) { return inRange(e.ts); });
+    var ins = allAll.filter(function (e) { return e.type === "in"; });
+    var outs = allAll.filter(function (e) { return e.type === "out"; });
+    var side = AV.side === "out" ? "out" : "in";
+    var sideCats = CATS.filter(function (c) { return c.type === side; });
+    var all = allAll.filter(function (e) { return e.type === side; });
     var tin = H.sum(ins, function (e) { return e.amount; });
     var tout = H.sum(outs, function (e) { return e.amount; });
     var list = all.filter(function (e) { return AV.tab === "all" || e.cat === AV.tab; }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
-    var byCat = CATS.map(function (c) {
+    var byCat = sideCats.map(function (c) {
       var s = all.filter(function (e) { return e.cat === c.name; }).reduce(function (a, e) { return a + e.amount; }, 0);
       return { name: c.name, type: c.type, total: s };
     });
     return '<div class="page-head"><div class="lead"><h1>الحسابات</h1><div class="sub">آخر ' + AV.range + " يوم · " + esc(H.branchLabel()) + '</div></div>' +
-      '<div class="head-actions"><select class="select" id="acc-range" style="width:auto">' +
+      '<div class="head-actions"><div class="seg ' + (side === "in" ? "g" : "b") + '">' +
+        '<button data-acc-side="in" class="' + (side === "in" ? "on" : "") + '">' + APP.icon("down") + ' وارد</button>' +
+        '<button data-acc-side="out" class="' + (side === "out" ? "on" : "") + '">' + APP.icon("up") + ' صادر</button></div>' +
+      '<button class="btn" id="acc-print">' + APP.icon("print") + ' طباعة</button>' +
+      '<select class="select" id="acc-range" style="width:auto">' +
         [7, 30, 90, 3650].map(function (r) { return '<option value="' + r + '"' + (AV.range === r ? " selected" : "") + ">" + (r > 3000 ? "كل الفترة" : "آخر " + r + " يوم") + "</option>"; }).join("") +
       '</select><button class="btn btn-primary" id="acc-new">' + APP.icon("plus") + " حركة جديدة</button></div></div>" +
 
@@ -54,9 +61,9 @@
         "</div></div>" +
       "</div>" +
 
-      '<div class="card"><div class="card-head"><h2>' + APP.icon("wallet") + ' سجل الحركات</h2>' +
-        '<div class="filters"><select class="select" id="acc-cat" style="padding:6px 26px 6px 8px;font-size:12px"><option value="all">كل البنود</option>' +
-        CATS.map(function (c) { return '<option value="' + esc(c.name) + '"' + (AV.tab === c.name ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></div></div>" +
+      '<div class="card"><div class="card-head"><h2>' + APP.icon("wallet") + (side === "in" ? ' سجل الحركات الواردة' : ' سجل الحركات الصادرة') + '</h2>' +
+        '<div class="filters"><select class="select" id="acc-cat" style="padding:6px 26px 6px 8px;font-size:12px"><option value="all">كل بنود ' + (side === "in" ? "الوارد" : "الصادر") + '</option>' +
+        sideCats.map(function (c) { return '<option value="' + esc(c.name) + '"' + (AV.tab === c.name ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></div></div>" +
         '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>البند</th><th>البيان</th><th>الفرع</th><th class="r">المبلغ</th></tr></thead><tbody>' +
         (list.length ? list.map(function (e) {
           return "<tr><td class=\"num\" style=\"white-space:nowrap\">" + esc(H.fmtDate(e.ts)) + '</td><td><span class="chip ' + "b" + '">' + esc(e.cat) + '</span></td><td>' + esc(e.note || "—") + "</td><td>" + esc(H.branchName(e.branchId)) + '</td><td class="r num" style="font-weight:800">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</td></tr>";
@@ -70,11 +77,13 @@
       '<div class="l-end"><div class="l-amt num">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</div></div></div>";
   }
 
-  function entryModal() {
+  function entryModal(preset) {
+    var presetSide = preset === "out" ? "out" : (preset === "in" ? "in" : null);
+    var catsFor = presetSide ? CATS.filter(function (c) { return c.type === presetSide; }).concat(CATS.filter(function (c) { return c.type !== presetSide; })) : CATS;
     var m = APP.modal({
       title: "حركة حساب جديدة",
       body: '<div class="form-grid">' +
-        '<div class="field"><label>البند</label><select class="select" id="e-cat">' + CATS.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.name) + " — " + (c.type === "in" ? "داخل" : "صادر") + "</option>"; }).join("") + "</select></div>" +
+        '<div class="field"><label>البند</label><select class="select" id="e-cat">' + catsFor.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.name) + " — " + (c.type === "in" ? "داخل" : "صادر") + "</option>"; }).join("") + "</select></div>" +
         '<div class="field"><label>المبلغ (ج.م)</label><input class="input num" id="e-amt" inputmode="decimal" placeholder="0"></div>' +
         '<div class="field full"><label>البيان</label><input class="input" id="e-note" placeholder="مثال: إيجار شهر ديسمبر"></div>' +
         '<div class="field"><label>التاريخ</label><input class="input" id="e-date" type="date" value="' + H.dayKey(H.nowISO()) + '"></div>' +
@@ -102,7 +111,22 @@
   APP.entryModal = entryModal;
 
   window.afterRender.accounts = function (view) {
-    view.querySelector("#acc-new").onclick = function () { entryModal(); };
+    view.querySelector("#acc-new").onclick = function () { entryModal(AV.side); };
+    view.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-acc-side]");
+      if (b) { AV.side = b.dataset.accSide; AV.tab = "all"; APP.renderRoute(); }
+    });
+    var pb = view.querySelector("#acc-print");
+    if (pb) pb.onclick = function () {
+      var side = AV.side === "out" ? "out" : "in";
+      var list = H.branchScope(APP.db.entries).filter(function (e) { return inRange(e.ts) && e.type === side; }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
+      var tot = H.sum(list, function (e) { return e.amount; });
+      APP.printTable(side === "in" ? "كشف الحركات الواردة" : "كشف الحركات الصادرة",
+        H.branchLabel() + " · آخر " + AV.range + " يوم · " + list.length + " حركة",
+        ["التاريخ", "البند", "البيان", "الفرع", "المبلغ"],
+        list.map(function (e) { return [H.fmtDate(e.ts), e.cat, e.note || "—", H.branchName(e.branchId), money0(e.amount)]; }),
+        "الإجمالي " + money0(tot));
+    };
     view.querySelector("#acc-range").onchange = function (e) { AV.range = Number(e.target.value); APP.renderRoute(); };
     view.querySelector("#acc-cat").onchange = function (e) { AV.tab = e.target.value; APP.renderRoute(); };
   };
