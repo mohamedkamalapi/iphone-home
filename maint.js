@@ -10,7 +10,7 @@
     return '<div class="mcard">' +
       '<div class="m-top"><div><div class="m-dev">' + esc(t.brand) + " " + esc(t.model) + (t.color ? ' <span style="color:var(--faint);font-weight:400">· ' + esc(t.color) + "</span>" : "") + "</div>" +
         '<div class="m-cust">' + APP.icon("user", "") + " " + esc(t.customer) + " · <span class='num'>" + esc(t.phone) + "</span></div></div>" +
-        '<span class="chip ' + (t.status === "pending" ? "v" : "g") + '">' + (t.status === "pending" ? "في انتظار" : "تم التسليم") + "</span></div>" +
+        '<span class="chip" style="color:' + (t.status === "pending" ? "var(--ink)" : "var(--faint)") + '"><i class="dot" style="background:' + (t.status === "pending" ? "var(--ink)" : "var(--faint)") + '"></i>' + (t.status === "pending" ? "في انتظار" : "تم التسليم") + "</span></div>" +
       '<div class="m-issue">' + esc(t.issue || "بدون وصف") + "</div>" +
       '<div class="m-foot"><div><div class="m-pr num">' + money0(t.price) + '</div><div class="m-id">#' + t.no + " · " + fmtDTShort(t.ts) + "</div></div>" +
         '<div style="display:flex;gap:6px">' +

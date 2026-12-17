@@ -59,15 +59,15 @@
         CATS.map(function (c) { return '<option value="' + esc(c.name) + '"' + (AV.tab === c.name ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("") + "</select></div></div>" +
         '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>البند</th><th>البيان</th><th>الفرع</th><th class="r">المبلغ</th></tr></thead><tbody>' +
         (list.length ? list.map(function (e) {
-          return "<tr><td class=\"num\" style=\"white-space:nowrap\">" + esc(H.fmtDate(e.ts)) + '</td><td><span class="chip ' + (e.type === "in" ? "g" : "r") + '">' + esc(e.cat) + '</span></td><td>' + esc(e.note || "—") + "</td><td>" + esc(H.branchName(e.branchId)) + '</td><td class="r num" style="font-weight:800;color:' + (e.type === "in" ? "var(--green)" : "var(--red)") + '">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</td></tr>";
+          return "<tr><td class=\"num\" style=\"white-space:nowrap\">" + esc(H.fmtDate(e.ts)) + '</td><td><span class="chip ' + "b" + '">' + esc(e.cat) + '</span></td><td>' + esc(e.note || "—") + "</td><td>" + esc(H.branchName(e.branchId)) + '</td><td class="r num" style="font-weight:800">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</td></tr>";
         }).join("") : '<tr><td colspan="5"><div class="empty">مفيش حركات في الفترة دي</div></td></tr>') +
         "</tbody></table></div></div>";
   };
 
   function rowLi(e) {
-    return '<div class="li"><div class="av" style="background:' + (e.type === "in" ? "var(--green-soft);color:#0A7B55" : "var(--red-soft);color:#C03035") + '">' + APP.icon(e.type === "in" ? "down" : "up") + '</div>' +
+    return '<div class="li"><div class="av" style="background:var(--soft);color:var(--ink-2)">' + APP.icon(e.type === "in" ? "down" : "up") + '</div>' +
       '<div class="l-main"><div class="l-nm">' + esc(APP.tr(e.cat)) + " · " + esc(APP.tr(e.note || "")) + '</div><div class="l-sub">' + esc(H.fmtDate(e.ts)) + "</div></div>" +
-      '<div class="l-end"><div class="l-amt num" style="color:' + (e.type === "in" ? "var(--green)" : "var(--red)") + '">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</div></div></div>";
+      '<div class="l-end"><div class="l-amt num">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</div></div></div>";
   }
 
   function entryModal() {

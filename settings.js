@@ -160,15 +160,10 @@
     var m = APP.modal({
       title: id ? "تعديل فئة" : "فئة جديدة",
       body: '<div class="form-grid"><div class="field full"><label>اسم الفئة</label><input class="input" id="c-nm" value="' + esc(c.name) + '"></div>' +
-        '<div class="field full"><label>اللون</label><div style="display:flex;gap:6px">' + colors.map(function (k) {
-          return '<button class="chip ' + k + '" data-col="' + k + '" style="padding:7px 12px;border:' + (c.color === k ? "2px solid var(--ink)" : "1px solid var(--line)") + '">' + k.toUpperCase() + "</button>";
-        }).join("") + "</div></div></div>",
+        "</div>",
       foot: '<button class="btn" data-close>إلغاء</button><div class="spacer"></div><button class="btn btn-primary" id="c-save">حفظ</button>'
     });
-    var col = c.color;
-    m.el.querySelectorAll("[data-col]").forEach(function (b) {
-      b.onclick = function () { col = b.dataset.col; m.el.querySelectorAll("[data-col]").forEach(function (x) { x.style.border = x.dataset.col === col ? "2px solid var(--ink)" : "1px solid var(--line)"; }); };
-    });
+    var col = c.color || "b";
     m.el.querySelector("#c-save").onclick = function () {
       var nm = m.el.querySelector("#c-nm").value.trim();
       if (!nm) return APP.toast("اكتب اسم الفئة", "r");

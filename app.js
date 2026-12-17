@@ -158,6 +158,20 @@
   }
   APP.icon = icon;
 
+  function appleMark(cls) {
+    var id = "ab" + Math.random().toString(36).slice(2, 7);
+    return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="currentColor" aria-label="Apple">' +
+      '<defs><mask id="' + id + '"><rect width="24" height="24" fill="#fff"/>' +
+      '<circle cx="20.4" cy="10.6" r="4.7" fill="#000"/></mask></defs>' +
+      '<g mask="url(#' + id + ')">' +
+      '<path d="M12.1 7.1c-1.2-1-2.6-1.5-4-1.3-2.7.4-4.4 2.7-4.4 5.7 0 4.1 2.7 8.4 5.3 8.4 1 0 1.6-.4 2.3-.4s1.3.4 2.3.4c2.6 0 5.3-4.3 5.3-8.4 0-3-1.7-5.3-4.4-5.7-1.4-.2-2.8.3-4 1.3z"/>' +
+      '</g>' +
+      '<path d="M13.4 5.9c.5-1.7 2-3 3.7-3.2.1 1.9-1.6 3.6-3.7 3.2z"/>' +
+      '</svg>';
+  }
+  APP.appleMark = appleMark;
+
+
   /* ---------------- toast ---------------- */
   function toast(msg, kind) {
     var el = document.createElement("div");
@@ -231,8 +245,8 @@
     var app = $("#app");
     if (!hasUsers) {
       app.innerHTML = APP.trHTML(
-        '<div class="auth"><div class="auth-card">' +
-          '<div class="a-logo">' + icon("pos") + "</div>" +
+        '<div class="auth"><div class="auth-mark">' + appleMark() + '</div><div class="auth-card">' +
+          '<div class="a-logo">' + appleMark() + "</div>" +
           "<h1>تجهيز النظام</h1>" +
           '<div class="a-sub">أول مرة تفتح البرنامج · اعمل حساب المالك وبيانات المحل</div>' +
           '<div class="fields">' +
@@ -272,8 +286,8 @@
       return;
     }
     app.innerHTML = APP.trHTML(
-      '<div class="auth"><div class="auth-card">' +
-        '<div class="a-logo">' + icon("pos") + "</div>" +
+      '<div class="auth"><div class="auth-mark">' + appleMark() + '</div><div class="auth-card">' +
+        '<div class="a-logo">' + appleMark() + "</div>" +
         "<h1>" + esc(APP.db.settings.storeName) + "</h1>" +
         '<div class="a-sub">' + esc(APP.db.settings.tagline) + " · تسجيل الدخول</div>" +
         '<div class="fields">' +
@@ -331,7 +345,7 @@
     app.innerHTML = APP.trHTML(
       '<div class="shell">' +
         '<aside class="sidebar">' +
-          '<div class="brand"><div class="brand-mark">' + icon("pos") + '</div><div class="brand-txt"><strong>' + esc(APP.db.settings.storeName) + "</strong><span>" + esc(APP.db.settings.tagline) + "</span></div></div>" +
+          '<div class="brand"><div class="brand-mark">' + appleMark() + '</div><div class="brand-txt"><strong>' + esc(APP.db.settings.storeName) + "</strong><span>" + esc(APP.db.settings.tagline) + "</span></div></div>" +
           '<nav class="nav">' +
             routes.map(function (n) {
               var badge = "";
@@ -349,7 +363,7 @@
         "</aside>" +
         '<div class="main">' +
           '<div class="topbar">' +
-            '<div class="tb-brand"><div class="brand-mark">' + icon("pos") + '</div><div><div class="tb-nm">' + esc(APP.db.settings.storeName) + '</div><div class="tb-sub">' + esc(branchLabel()) + "</div></div></div>" +
+            '<div class="tb-brand"><div class="brand-mark">' + appleMark() + '</div><div><div class="tb-nm">' + esc(APP.db.settings.storeName) + '</div><div class="tb-sub">' + esc(branchLabel()) + "</div></div></div>" +
             '<div style="display:flex;gap:6px;align-items:center">' +
               (APP.db.branches.length > 1 && u.role === "owner" ? '<select class="select" id="branch-sel" style="width:auto;min-width:104px;padding:7px 26px 7px 8px;font-size:12px">' + branchOpts + "</select>" : "") +
               '<button class="btn btn-sm" data-lang="1">' + (APP.lang === "en" ? "ع" : "EN") + "</button>" +
@@ -478,7 +492,7 @@
       '<div class="cols">' +
         '<div class="card"><div class="card-head"><h2>' + icon("receipt") + ' آخر الفواتير</h2><a class="btn btn-sm btn-ghost" href="#/reports">الكل</a></div>' +
           '<div class="list">' + (recent.length ? recent.map(function (s) {
-            return '<div class="li"><div class="av" style="background:var(--green-soft);color:#0A7B55">' + icon("cash") + '</div>' +
+            return '<div class="li"><div class="av" style="background:var(--soft);color:var(--ink-2)">' + icon("cash") + '</div>' +
               '<div class="l-main"><div class="l-nm">فاتورة #' + s.no + " · " + s.lines.length + ' صنف</div>' +
               '<div class="l-sub">' + esc(s.method === "cash" ? "كاش" : (s.wallet || "محفظة")) + " · " + fmtTime(s.ts) + '</div></div>' +
               '<div class="l-end"><div class="l-amt num">' + money0(s.total) + '</div><div class="l-time">' + esc(branchName(s.branchId)) + "</div></div></div>";
@@ -492,9 +506,9 @@
             }).join("") +
           "</div></div>" +
           '<div class="card"><div class="card-head"><h2>' + icon("info") + ' محتاج متابعة</h2></div><div class="list">' +
-            (pend.length ? '<div class="li"><div class="av" style="background:var(--violet-soft);color:#5946AD">' + icon("wrench") + '</div><div class="l-main"><div class="l-nm">' + pend.length + ' جهاز في انتظار التسليم</div><div class="l-sub">افتح شاشة الصيانة</div></div><a class="btn btn-sm" href="#/maintenance">فتح</a></div>' : "") +
-            (low.length ? '<div class="li"><div class="av" style="background:var(--gold-soft);color:#8A6600">' + icon("box") + '</div><div class="l-main"><div class="l-nm">' + low.length + ' صنف رصيده قرب يخلص</div><div class="l-sub">' + esc(low.slice(0, 3).map(function (p) { return p.name; }).join(" · ")) + '</div></div><a class="btn btn-sm" href="#/products">فتح</a></div>' : "") +
-            (out.length ? '<div class="li"><div class="av" style="background:var(--red-soft);color:#C03035">' + icon("x") + '</div><div class="l-main"><div class="l-nm">' + out.length + ' صنف خلص من المخزن</div><div class="l-sub">' + esc(out.slice(0, 3).map(function (p) { return p.name; }).join(" · ")) + '</div></div><a class="btn btn-sm" href="#/products">فتح</a></div>' : "") +
+            (pend.length ? '<div class="li"><div class="av" style="background:var(--soft);color:var(--ink-2)">' + icon("wrench") + '</div><div class="l-main"><div class="l-nm">' + pend.length + ' جهاز في انتظار التسليم</div><div class="l-sub">افتح شاشة الصيانة</div></div><a class="btn btn-sm" href="#/maintenance">فتح</a></div>' : "") +
+            (low.length ? '<div class="li"><div class="av" style="background:var(--soft);color:var(--ink-2)">' + icon("box") + '</div><div class="l-main"><div class="l-nm">' + low.length + ' صنف رصيده قرب يخلص</div><div class="l-sub">' + esc(low.slice(0, 3).map(function (p) { return p.name; }).join(" · ")) + '</div></div><a class="btn btn-sm" href="#/products">فتح</a></div>' : "") +
+            (out.length ? '<div class="li"><div class="av" style="background:var(--soft);color:var(--ink-2)">' + icon("x") + '</div><div class="l-main"><div class="l-nm">' + out.length + ' صنف خلص من المخزن</div><div class="l-sub">' + esc(out.slice(0, 3).map(function (p) { return p.name; }).join(" · ")) + '</div></div><a class="btn btn-sm" href="#/products">فتح</a></div>' : "") +
             (!pend.length && !low.length && !out.length ? '<div class="empty"><div class="e-ic">' + icon("check") + "</div>كله تمام</div>" : "") +
           "</div></div>" +
         "</div>" +

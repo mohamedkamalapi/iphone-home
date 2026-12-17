@@ -104,7 +104,7 @@
       '<div class="cols-2">' +
         '<div class="card"><div class="card-head"><h2>' + APP.icon("box") + ' أعلى الأصناف</h2></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الصنف</th><th class="r">الكمية</th><th class="r">الإيراد</th><th class="r">الربح</th></tr></thead><tbody>' +
           (r.top.length ? r.top.slice(0, 10).map(function (t) {
-            return "<tr><td>" + esc(t.name) + '</td><td class="r num">' + t.qty + '</td><td class="r num">' + money0(t.rev) + '</td><td class="r num" style="color:var(--green);font-weight:700">' + money0(t.rev - t.cost) + "</td></tr>";
+            return "<tr><td>" + esc(t.name) + '</td><td class="r num">' + t.qty + '</td><td class="r num">' + money0(t.rev) + '</td><td class="r num" style="font-weight:700">' + money0(t.rev - t.cost) + "</td></tr>";
           }).join("") : '<tr><td colspan="4"><div class="empty">مفيش بيانات</div></td></tr>') +
         "</tbody></table></div></div>" +
         '<div class="card"><div class="card-head"><h2>' + APP.icon("receipt") + ' ملخص يومي</h2></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>اليوم</th><th class="r">فواتير</th><th class="r">المبيعات</th></tr></thead><tbody>' +

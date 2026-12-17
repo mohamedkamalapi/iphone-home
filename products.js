@@ -16,7 +16,7 @@
       '<td><span class="chip ' + esc(c ? c.color : "") + '">' + esc(c ? c.name : "—") + "</span></td>" +
       '<td class="num">' + money0(p.cost) + '</td>' +
       '<td class="num" style="font-weight:800">' + money0(p.price) + '</td>' +
-      '<td class="num"><b style="color:' + (st === 0 ? "var(--red)" : st <= 2 ? "var(--gold)" : "var(--ink)") + '">' + st + "</b>" + (unprinted ? ' <span class="chip y" style="font-size:9.5px">' + unprinted + " بدون طباعة</span>" : "") + "</td>" +
+      '<td class="num"><b style="color:' + (st === 0 ? "var(--faint)" : "var(--ink)") + '">' + st + "</b>" + (unprinted ? ' <span class="chip" style="font-size:9.5px">' + unprinted + " بدون طباعة</span>" : "") + "</td>" +
       '<td class="r" style="white-space:nowrap">' +
         '<button class="btn btn-sm" data-gen="' + esc(p.id) + '">' + APP.icon("barcode") + " باركود</button> " +
         '<button class="btn btn-sm btn-ghost" data-edit="' + esc(p.id) + '">' + APP.icon("edit") + "</button>" +
