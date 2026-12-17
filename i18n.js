@@ -220,6 +220,7 @@
   ];
 
   function tr(text) {
+    if (APP.lang !== "en") return text;
     var t = String(text == null ? "" : text);
     var key = t.trim();
     if (!key) return t;

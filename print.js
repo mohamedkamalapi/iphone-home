@@ -154,7 +154,7 @@
       "<table><thead><tr><th>#</th><th>التاريخ</th><th>الأصناف</th><th>الدفع</th><th class='n'>الإجمالي</th></tr></thead><tbody>" + (rows || "<tr><td colspan='5'>لا توجد فواتير</td></tr>") + "</tbody></table>" +
       "<h2>أعلى الأصناف</h2>" +
       "<table><thead><tr><th>الصنف</th><th class='n'>الكمية</th><th class='n'>الإيراد</th><th class='n'>الربح</th></tr></thead><tbody>" + (top || "<tr><td colspan='4'>لا توجد بيانات</td></tr>") + "</tbody></table>" +
-      "<div class='foot'><span>" + esc(s.phone || "") + "</span><span>النسخة " + APP.VERSION + "</span></div>" +
+      "<div class='foot'><span>" + esc(s.phone || "") + "</span><span>" + H.L("النسخة ", "Version ") + "v" + APP.VERSION + "</span></div>" +
       "</div>";
     doPrint(html);
   };

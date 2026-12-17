@@ -281,7 +281,7 @@
           '<div class="field"><label>كلمة السر</label><input class="input" id="li-pass" type="password" autocomplete="current-password"></div>' +
           '<button class="btn btn-primary btn-lg btn-block" id="li-go">دخول</button>' +
         "</div>" +
-        '<div class="auth-foot">النسخة ' + VERSION + " · " + esc(APP.db.settings.phone || "") + "</div>" +
+        '<div class="auth-foot"><span dir="ltr">' + L("النسخة ", "Version ") + "v" + VERSION + "</span> · " + esc(APP.db.settings.phone || "") + "</div>" +
         '<div style="text-align:center;margin-top:10px"><button class="btn btn-sm btn-ghost" data-lang="1">' + (APP.lang === "en" ? "عربي" : "English") + "</button></div>" +
       "</div></div>");
     function doLogin() {
@@ -343,7 +343,7 @@
             '<div class="user-chip"><div class="av">' + esc((u.name || "؟").trim().charAt(0)) + '</div><div><div class="u-nm">' + esc(u.name) + '</div><div class="u-rl">' + roleName(u.role) + '</div></div><button class="out" id="logout" title="خروج">' + icon("logout") + "</button></div>" +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 4px 0">' +
               '<button class="btn btn-sm btn-ghost" data-lang="1">' + (APP.lang === "en" ? "عربي" : "English") + "</button>" +
-              '<span class="ver" style="margin:0">النسخة ' + VERSION + "</span>" +
+              '<span class="ver" style="margin:0" dir="ltr">' + L("النسخة ", "Version ") + "v" + VERSION + "</span>" +
             "</div>" +
           "</div>" +
         "</aside>" +
