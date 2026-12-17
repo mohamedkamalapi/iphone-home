@@ -9,6 +9,9 @@
     "الصيانة": "Maintenance", "الحسابات": "Accounts", "التقارير": "Reports", "الإعدادات": "Settings",
     "كل الفروع": "All branches", "تسجيل الخروج": "Log out", "خروج": "Log out", "النسخة": "Version",
     "المالك": "Owner", "كاشير": "Cashier", "فني صيانة": "Technician", "مستخدم": "User",
+    /* --- home wall --- */
+    "النهاردة": "Today", "فواتير": "invoices", "متابعة الفاتورة": "Open invoice",
+    "مسح باركود": "Scan barcode", "متاح": "in stock", "الفاتورة": "Invoice",
     /* --- common --- */
     "إلغاء": "Cancel", "إغلاق": "Close", "تم": "Done", "حفظ": "Save", "فتح": "Open", "الكل": "All",
     "اليوم": "Today", "بحث": "Search", "طباعة": "Print", "تفريغ": "Clear", "تسليم": "Deliver",
