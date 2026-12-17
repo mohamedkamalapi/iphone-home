@@ -20,11 +20,10 @@
 
   function inRange(ts) { return new Date(ts) >= H.daysAgo(AV.range); }
 
-  window.ViewAccounts = function () {
+  function renderSide(side) {
     var allAll = H.branchScope(APP.db.entries).filter(function (e) { return inRange(e.ts); });
     var ins = allAll.filter(function (e) { return e.type === "in"; });
     var outs = allAll.filter(function (e) { return e.type === "out"; });
-    var side = AV.side === "out" ? "out" : "in";
     var sideCats = CATS.filter(function (c) { return c.type === side; });
     var all = allAll.filter(function (e) { return e.type === side; });
     var tin = H.sum(ins, function (e) { return e.amount; });
@@ -34,20 +33,18 @@
       var s = all.filter(function (e) { return e.cat === c.name; }).reduce(function (a, e) { return a + e.amount; }, 0);
       return { name: c.name, type: c.type, total: s };
     });
-    return '<div class="page-head"><div class="lead"><h1>الحسابات</h1><div class="sub">آخر ' + AV.range + " يوم · " + esc(H.branchLabel()) + '</div></div>' +
-      '<div class="head-actions"><div class="seg ' + (side === "in" ? "g" : "b") + '">' +
-        '<button data-acc-side="in" class="' + (side === "in" ? "on" : "") + '">' + APP.icon("down") + ' وارد</button>' +
-        '<button data-acc-side="out" class="' + (side === "out" ? "on" : "") + '">' + APP.icon("up") + ' صادر</button></div>' +
+    return '<div class="page-head"><div class="lead"><h1>' + (side === "in" ? 'الوارد' : 'الصادر') + '</h1><div class="sub">' +
+        (side === "in" ? "كل الفلوس الداخلة للدرج" : "كل الفلوس الخارجة من الدرج") + ' · آخر ' + AV.range + " يوم · " + esc(H.branchLabel()) + '</div></div>' +
+      '<div class="head-actions">' +
       '<button class="btn" id="acc-print">' + APP.icon("print") + ' طباعة</button>' +
       '<select class="select" id="acc-range" style="width:auto">' +
         [7, 30, 90, 3650].map(function (r) { return '<option value="' + r + '"' + (AV.range === r ? " selected" : "") + ">" + (r > 3000 ? "كل الفترة" : "آخر " + r + " يوم") + "</option>"; }).join("") +
       '</select><button class="btn btn-primary" id="acc-new">' + APP.icon("plus") + " حركة جديدة</button></div></div>" +
 
       '<div class="stats">' +
-        '<div class="stat g"><div class="s-top"><span class="s-lb">داخل</span><span class="s-ic">' + APP.icon("down") + '</span></div><div class="s-val num">' + money0(tin) + "</div><div class=\"s-sub\">" + ins.length + " حركة</div></div>" +
-        '<div class="stat r"><div class="s-top"><span class="s-lb">صادر</span><span class="s-ic">' + APP.icon("up") + '</span></div><div class="s-val num">' + money0(tout) + "</div><div class=\"s-sub\">" + outs.length + " حركة</div></div>" +
+        '<div class="stat ' + (side === "in" ? "g" : "r") + '"><div class="s-top"><span class="s-lb">' + (side === "in" ? "إجمالي الوارد" : "إجمالي الصادر") + '</span><span class="s-ic">' + APP.icon(side === "in" ? "down" : "up") + '</span></div><div class="s-val num">' + money0(side === "in" ? tin : tout) + "</div><div class=\"s-sub\">" + all.length + " حركة</div></div>" +
         '<div class="stat b"><div class="s-top"><span class="s-lb">الصافي</span><span class="s-ic">' + APP.icon("wallet") + '</span></div><div class="s-val num">' + money0(tin - tout) + "</div><div class=\"s-sub\">داخل − صادر</div></div>" +
-        '<div class="stat y"><div class="s-top"><span class="s-lb">أكبر بند صادر</span><span class="s-ic">' + APP.icon("chart") + '</span></div><div class="s-val num">' + money0(Math.max.apply(null, [0].concat(outs.map(function (e) { return e.amount; })))) + "</div><div class=\"s-sub\">" + esc(outs.length ? (outs.slice().sort(function (a, b) { return b.amount - a.amount; })[0] || {}).cat || "" : "") + "</div></div>" +
+        '<div class="stat y"><div class="s-top"><span class="s-lb">أكبر بند</span><span class="s-ic">' + APP.icon("chart") + '</span></div><div class="s-val num">' + money0(Math.max.apply(null, [0].concat(all.map(function (e) { return e.amount; })))) + "</div><div class=\"s-sub\">" + esc(all.length ? (all.slice().sort(function (a, b) { return b.amount - a.amount; })[0] || {}).cat || "" : "") + "</div></div>" +
       "</div>" +
 
       '<div class="cols-2" style="margin-bottom:14px">' +
@@ -69,7 +66,10 @@
           return "<tr><td class=\"num\" style=\"white-space:nowrap\">" + esc(H.fmtDate(e.ts)) + '</td><td><span class="chip ' + "b" + '">' + esc(e.cat) + '</span></td><td>' + esc(e.note || "—") + "</td><td>" + esc(H.branchName(e.branchId)) + '</td><td class="r num" style="font-weight:800">' + (e.type === "in" ? "+" : "−") + money0(e.amount) + "</td></tr>";
         }).join("") : '<tr><td colspan="5"><div class="empty">مفيش حركات في الفترة دي</div></td></tr>') +
         "</tbody></table></div></div>";
-  };
+  }
+  window.ViewAccountsIn = function () { AV.side = "in"; return renderSide("in"); };
+  window.ViewAccountsOut = function () { AV.side = "out"; return renderSide("out"); };
+  window.ViewAccounts = window.ViewAccountsIn;
 
   function rowLi(e) {
     return '<div class="li"><div class="av" style="background:var(--soft);color:var(--ink-2)">' + APP.icon(e.type === "in" ? "down" : "up") + '</div>' +
@@ -110,16 +110,12 @@
   }
   APP.entryModal = entryModal;
 
-  window.afterRender.accounts = function (view) {
-    view.querySelector("#acc-new").onclick = function () { entryModal(AV.side); };
-    view.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-acc-side]");
-      if (b) { AV.side = b.dataset.accSide; AV.tab = "all"; APP.renderRoute(); }
-    });
+  function afterSide(side) {
+    return function (view) {
+    view.querySelector("#acc-new").onclick = function () { entryModal(side); };
     var pb = view.querySelector("#acc-print");
     if (pb) pb.onclick = function () {
-      var side = AV.side === "out" ? "out" : "in";
-      var list = H.branchScope(APP.db.entries).filter(function (e) { return inRange(e.ts) && e.type === side; }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
+        var list = H.branchScope(APP.db.entries).filter(function (e) { return inRange(e.ts) && e.type === side; }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
       var tot = H.sum(list, function (e) { return e.amount; });
       APP.printTable(side === "in" ? "كشف الحركات الواردة" : "كشف الحركات الصادرة",
         H.branchLabel() + " · آخر " + AV.range + " يوم · " + list.length + " حركة",
@@ -129,5 +125,8 @@
     };
     view.querySelector("#acc-range").onchange = function (e) { AV.range = Number(e.target.value); APP.renderRoute(); };
     view.querySelector("#acc-cat").onchange = function (e) { AV.tab = e.target.value; APP.renderRoute(); };
-  };
+    };
+  }
+  window.afterRender.accountsIn = afterSide("in");
+  window.afterRender.accountsOut = afterSide("out");
 })();

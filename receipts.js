@@ -1,4 +1,4 @@
-/* ============ الاستلامات: بضاعة داخلة + باركوداتها ============ */
+/* ============ الفواتير: توريد بضاعة داخلة + باركوداتها ============ */
 (function () {
   "use strict";
   var H = APP.helpers;
@@ -19,22 +19,22 @@
     var piecesTotal = all.reduce(function (a, r) { return a + recPieces(r); }, 0);
     var costTotal = all.reduce(function (a, r) { return a + recTotal(r); }, 0);
 
-    return '<div class="page-head"><div class="lead"><h1>الاستلامات</h1><div class="sub">' + all.length + " استلام · " + piecesTotal + " قطعة · " + esc(H.branchLabel()) + "</div></div>" +
+    return '<div class="page-head"><div class="lead"><h1>الفواتير</h1><div class="sub">' + all.length + " فاتورة · " + piecesTotal + " قطعة · " + esc(H.branchLabel()) + "</div></div>" +
       '<div class="head-actions"><button class="btn" id="rc-print-list">' + APP.icon("print") + " طباعة الكشف</button>" +
-      '<button class="btn btn-primary" id="rc-new">' + APP.icon("plus") + " استلام بضاعة</button></div></div>" +
+      '<button class="btn btn-primary" id="rc-new">' + APP.icon("plus") + " فاتورة جديدة</button></div></div>" +
 
       '<div class="stats">' +
-        '<div class="stat b"><div class="s-top"><span class="s-lb">عدد الاستلامات</span><span class="s-ic">' + APP.icon("down") + '</span></div><div class="s-val num">' + all.length + '</div><div class="s-sub">بضاعة دخلت المخزن</div></div>' +
+        '<div class="stat b"><div class="s-top"><span class="s-lb">عدد الفواتير</span><span class="s-ic">' + APP.icon("down") + '</span></div><div class="s-val num">' + all.length + '</div><div class="s-sub">بضاعة دخلت المخزن</div></div>' +
         '<div class="stat g"><div class="s-top"><span class="s-lb">قطع دخلت</span><span class="s-ic">' + APP.icon("box") + '</span></div><div class="s-val num">' + piecesTotal + '</div><div class="s-sub">كل قطعة ليها باركود</div></div>' +
         '<div class="stat y"><div class="s-top"><span class="s-lb">تكلفة البضاعة</span><span class="s-ic">' + APP.icon("cash") + '</span></div><div class="s-val num">' + money0(costTotal) + '</div><div class="s-sub">إجمالي المشتريات</div></div>' +
       "</div>" +
 
-      '<div class="card"><div class="card-head"><h2>' + APP.icon("down") + ' سجل الاستلامات</h2></div>' +
-      '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الاستلام</th><th>التاريخ</th><th>المورد</th><th>القطع</th><th class="r">التكلفة</th><th>الباركودات</th></tr></thead><tbody>' +
+      '<div class="card"><div class="card-head"><h2>' + APP.icon("down") + ' سجل الفواتير</h2></div>' +
+      '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>المورد</th><th>القطع</th><th class="r">التكلفة</th><th>الباركودات</th></tr></thead><tbody>' +
       (all.length ? all.map(function (r) {
         var n = codesOf(r).length;
         return "<tr>" +
-          '<td style="font-weight:800;white-space:nowrap">استلام ' + esc(r.no) + "</td>" +
+          '<td style="font-weight:800;white-space:nowrap">فاتورة ' + esc(r.no) + "</td>" +
           '<td class="num" style="white-space:nowrap">' + esc(H.fmtDate(r.ts)) + "</td>" +
           "<td>" + esc(supName(r)) + "</td>" +
           '<td class="num">' + recPieces(r) + "</td>" +
@@ -43,7 +43,7 @@
             '<button class="btn btn-sm" data-lbl="' + esc(r.id) + '">' + APP.icon("barcode") + " طباعة (" + n + ")</button>" +
             '<button class="btn btn-sm" data-csv="' + esc(r.id) + '">' + APP.icon("excel") + " تحميل</button>" +
           "</div></td></tr>";
-      }).join("") : '<tr><td colspan="6"><div class="empty"><div class="e-ic">' + APP.icon("down") + "</div>مفيش استلامات لسه — اضغط «استلام بضاعة»</div></td></tr>") +
+      }).join("") : '<tr><td colspan="6"><div class="empty"><div class="e-ic">' + APP.icon("down") + "</div>مفيش فواتير لسه — اضغط «فاتورة جديدة»</div></td></tr>") +
       "</tbody></table></div></div>";
   };
 
@@ -61,7 +61,7 @@
     var sups = APP.db.suppliers || [];
     var m = APP.modal({
       wide: true,
-      title: "استلام بضاعة جديدة",
+      title: "فاتورة توريد جديدة",
       body:
         '<div class="form-grid">' +
           '<div class="field"><label>المورد</label><select class="select" id="rc-sup"><option value="">بدون مورد</option>' +
@@ -71,8 +71,8 @@
         '<div style="margin:14px 0 6px;font-size:12.5px;font-weight:800">الأصناف الداخلة</div>' +
         '<div id="rc-lines">' + lineRow() + lineRow() + "</div>" +
         '<button class="btn btn-sm" id="rc-add">' + APP.icon("plus") + " سطر جديد</button>" +
-        '<div class="hint">كل قطعة بتاخد باركود فريد بسعرها، والاستلام بيتسجل بالباركودات دي عشان تقدر تطبعها أو تحمّلها في أي وقت.</div>',
-      foot: '<button class="btn" data-close>إلغاء</button><div class="spacer"></div><button class="btn btn-primary" id="rc-save">حفظ الاستلام وتوليد الباركودات</button>'
+        '<div class="hint">كل قطعة بتاخد باركود فريد بسعرها، والفاتورة بتتسجل بالباركودات دي عشان تقدر تطبعها أو تحمّلها في أي وقت.</div>',
+      foot: '<button class="btn" data-close>إلغاء</button><div class="spacer"></div><button class="btn btn-primary" id="rc-save">حفظ الفاتورة وتوليد الباركودات</button>'
     });
     var box = m.el.querySelector("#rc-lines");
     m.el.querySelector("#rc-add").onclick = function () { box.insertAdjacentHTML("beforeend", lineRow()); };
@@ -113,10 +113,10 @@
       var total = lines.reduce(function (a, l) { return a + l.cost * l.qty; }, 0);
       var rec = { id: H.uid("rc"), no: no, ts: H.nowISO(), supplierId: supId, supplierName: "", branchId: APP.branch === "all" ? APP.db.branches[0].id : APP.branch, lines: lines, total: total, userId: APP.user.id };
       APP.db.receipts.push(rec);
-      APP.db.entries.push({ id: H.uid("e"), ts: rec.ts, branchId: rec.branchId, type: "out", cat: "صادر", amount: total, note: "استلام " + no + " · " + supName(rec), ref: rec.id, userId: APP.user.id });
+      APP.db.entries.push({ id: H.uid("e"), ts: rec.ts, branchId: rec.branchId, type: "out", cat: "صادر", amount: total, note: "فاتورة " + no + " · " + supName(rec), ref: rec.id, userId: APP.user.id });
       save();
       m.close();
-      APP.toast("تم حفظ استلام " + no + " · " + lines.reduce(function (a, l) { return a + l.qty; }, 0) + " باركود");
+      APP.toast("تم حفظ الفاتورة " + no + " · " + lines.reduce(function (a, l) { return a + l.qty; }, 0) + " باركود");
       APP.renderRoute();
       APP.labelModal(null, piecesOf(codesOf(rec)));
     };
@@ -124,7 +124,7 @@
   APP.receiptModal = receiptModal;
 
   function csvFor(rec) {
-    var rows = [["الباركود", "الصنف", "السعر", "التكلفة", "تاريخ الاستلام", "المورد"]];
+    var rows = [["الباركود", "الصنف", "السعر", "التكلفة", "تاريخ الفاتورة", "المورد"]];
     (rec.lines || []).forEach(function (l) {
       (l.codes || []).forEach(function (c) {
         var p = H.prodById(l.productId) || {};
@@ -139,8 +139,8 @@
     var pl = view.querySelector("#rc-print-list");
     if (pl) pl.onclick = function () {
       var all = H.branchScope(APP.db.receipts).slice().sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
-      APP.printTable("كشف الاستلامات", H.branchLabel() + " · " + all.length + " استلام",
-        ["الاستلام", "التاريخ", "المورد", "القطع", "التكلفة"],
+      APP.printTable("كشف الفواتير", H.branchLabel() + " · " + all.length + " فاتورة",
+        ["الفاتورة", "التاريخ", "المورد", "القطع", "التكلفة"],
         all.map(function (r) { return [r.no, H.fmtDate(r.ts), supName(r), recPieces(r), money0(recTotal(r))]; }));
     };
     view.addEventListener("click", function (e) {

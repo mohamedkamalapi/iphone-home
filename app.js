@@ -230,7 +230,7 @@
     var u = APP.user;
     if (!u) return false;
     if (u.role === "owner") return true;
-    if (u.role === "cashier") return ["dashboard", "pos", "products", "maintenance", "accounts"].indexOf(route) > -1;
+    if (u.role === "cashier") return ["dashboard", "pos", "products", "maintenance", "accountsIn", "accountsOut"].indexOf(route) > -1;
     if (u.role === "tech") return ["dashboard", "maintenance"].indexOf(route) > -1;
     return false;
   }
@@ -321,10 +321,11 @@
     { id: "dashboard", label: "لوحة التحكم", ic: "dash" },
     { id: "pos", label: "نقطة البيع", ic: "pos" },
     { id: "products", label: "المنتجات", ic: "box" },
-    { id: "receipts", label: "الاستلامات", ic: "down" },
+    { id: "receipts", label: "الفواتير", ic: "receipt" },
     { id: "suppliers", label: "الموردون", ic: "truck" },
     { id: "maintenance", label: "الصيانة", ic: "wrench" },
-    { id: "accounts", label: "الحسابات", ic: "wallet" },
+    { id: "accountsIn", label: "الوارد", ic: "down" },
+    { id: "accountsOut", label: "الصادر", ic: "up" },
     { id: "reports", label: "التقارير", ic: "chart" },
     { id: "settings", label: "الإعدادات", ic: "gear" }
   ];
@@ -377,7 +378,7 @@
         "</div>" +
       "</div>" +
       '<nav class="tabbar">' +
-        ['dashboard', 'products', 'pos', 'maintenance', 'accounts'].filter(function (r) { return can(r); }).map(function (r) {
+        ['dashboard', 'products', 'pos', 'maintenance', 'accountsIn', 'accountsOut'].filter(function (r) { return can(r); }).map(function (r) {
           var n = NAV.filter(function (x) { return x.id === r; })[0];
           if (r === "pos") return '<a href="#/pos" class="pos-fab' + (APP.route === "pos" ? " on" : "") + '"><span class="fab">' + icon("scan") + "</span><span>" + n.label + "</span></a>";
           return '<a href="#/' + r + '" class="' + (APP.route === r ? "on" : "") + '">' + icon(n.ic) + "<span>" + n.label + "</span></a>";
@@ -414,7 +415,7 @@
     var fn = {
       dashboard: window.ViewDashboard, pos: window.ViewPOS, products: window.ViewProducts,
       receipts: window.ViewReceipts, suppliers: window.ViewSuppliers,
-      maintenance: window.ViewMaint, accounts: window.ViewAccounts, reports: window.ViewReports,
+      maintenance: window.ViewMaint, accountsIn: window.ViewAccountsIn, accountsOut: window.ViewAccountsOut, reports: window.ViewReports,
       settings: window.ViewSettings
     }[APP.route];
     view.classList.toggle("view-wall", APP.route === "dashboard");
@@ -435,7 +436,7 @@
   APP.go = go;
 
   function readHash() {
-    var m = /^#\/([a-z]+)/.exec(location.hash || "");
+    var m = /^#\/([A-Za-z]+)/.exec(location.hash || "");
     return m ? m[1] : "dashboard";
   }
 
@@ -459,6 +460,20 @@
     return { sales: total, count: s.length, profit: total - cost, maint: maintIn, items: sum(s, function (x) { return sum(x.lines, function (l) { return l.qty || 1; }); }) };
   }
 
+  function kpiStrip(k) {
+    function cell(cls, ic, lb, val, sub) {
+      return '<div class="hkpi"><span class="h-ic ' + cls + '">' + icon(ic) + '</span><div>' +
+        '<div class="h-lb">' + lb + '</div>' +
+        '<div class="h-val num">' + val + '</div>' +
+        '<div class="h-sub">' + sub + '</div></div></div>';
+    }
+    return '<div class="hkpis">' +
+      cell('g', 'cash', L("إيرادات اليوم", "Revenue today"), money0(k.sales), k.count + " " + L("فاتورة", "invoices") + " · " + L("صيانة", "service") + " " + money0(k.maint)) +
+      cell('v', 'chart', L("ربح اليوم", "Profit today"), money0(k.profit), L("بعد تكلفة البضاعة", "after cost of goods")) +
+      cell('o', 'box', L("قطع اتباعت", "Pieces sold"), String(k.items), L("النهاردة", "today")) +
+    '</div>';
+  }
+
   window.ViewDashboard = function () {
     var k = kpiToday();
     var pend = branchScope(APP.db.maint.filter(function (m) { return m.status === "pending"; }));
@@ -470,7 +485,8 @@
       { id: "pos", cls: "sale", ic: "pos" },
       { id: "products", cls: "prd", ic: "box" },
       { id: "maintenance", cls: "mnt", ic: "wrench" },
-      { id: "accounts", cls: "acc", ic: "wallet" },
+      { id: "accountsIn", cls: "acc", ic: "down" },
+      { id: "accountsOut", cls: "acc", ic: "up" },
       { id: "reports", cls: "rep", ic: "chart" },
       { id: "settings", cls: "set", ic: "gear" }
     ].filter(function (q) { return can(q.id); });
@@ -480,12 +496,15 @@
         '<span class="lic ' + q.cls + '">' + icon(q.ic) + '</span>' +
         '<span class="lt-nm">' + esc(navLabel(q.id)) + '</span></a>';
     }
-    var right = Q.slice(0, 3), left = Q.slice(3);
+    var half = Math.ceil(Q.length / 2);
+    var right = Q.slice(0, half), left = Q.slice(half);
 
     return '<div class="gline">' +
         '<span class="g1">' + esc(APP.db.settings.storeName) + '</span>' +
         '<span class="g2">' + greet + '<b>' + esc(first) + '</b></span>' +
       '</div>' +
+
+      kpiStrip(k) +
 
       '<div class="launch">' +
         '<div class="lcol">' + right.map(tile).join("") + '</div>' +
@@ -496,7 +515,7 @@
       '<div class="wallbar">' +
         '<div class="wb-l"><span class="wb-lb">الفاتورة</span><span class="chip b" id="wb-count">0</span>' +
           '<b class="wb-tot num" id="wb-tot">' + money0(0) + '</b></div>' +
-        '<div class="wb-m">' + L("النهاردة", "Today") + ' <b class="num">' + money0(k.sales) + '</b> · ' + k.count + ' ' + L("فواتير", "invoices") +
+        '<div class="wb-m">' + L("اليوم", "Today") + ' <b class="num">' + money0(k.sales) + '</b> · ' + k.count + ' ' + L("فواتير", "invoices") +
           (pend.length ? ' · ' + L("صيانة", "Service") + ' <b class="num">' + pend.length + '</b>' : '') + '</div>' +
         '<div class="wb-r">' +
           '<a class="btn wb-scan" href="#/pos" aria-label="' + esc(L("مسح باركود", "Scan barcode")) + '">' + icon("scan") + '</a>' +
@@ -591,6 +610,58 @@
     /* expenses */
     [["إيجارات", 3000, "إيجار المحل — ديسمبر"], ["مرتبات", 2500, "مرتب الفني"], ["صادر", 1200, "بضاعة من التاجر"]].forEach(function (e) {
       APP.db.entries.push({ id: uid("e"), ts: new Date(Date.now() - 6 * 3600000).toISOString(), branchId: br.id, type: "out", cat: e[0], amount: e[1], note: e[2], ref: "", userId: APP.user.id });
+    });
+    /* extra suppliers */
+    [["شركة الأمانة للموبايلات", "01277889900", "موبايلات صيني وتوكيلات"],
+     ["مؤسسة الصفا للتوزيع", "01099887766", "جرابات وشاشات حماية"]].forEach(function (x) {
+      if (!APP.db.suppliers.some(function (s) { return s.name === x[0]; }))
+        APP.db.suppliers.push({ id: uid("sup"), name: x[0], phone: x[1], company: x[2], note: "", createdAt: nowISO() });
+    });
+    /* sales across the last week so reports look alive */
+    var custNames = ["عمرو حسن", "سارة محمد", "خالد إبراهيم", "منى عبد الرحمن", "يوسف طارق", "نور الدين"];
+    for (var d = 1; d <= 6; d++) {
+      for (var j = 0; j < 2; j++) {
+        var avail = APP.db.pieces.filter(function (x) { return x.status === "in"; });
+        if (avail.length < 2) break;
+        var pick = avail.slice(j, j + 2);
+        if (!pick.length) break;
+        var ls = pick.map(function (pc) {
+          var pr = prodById(pc.productId);
+          pc.status = "sold";
+          return { productId: pr.id, code: pc.code, name: pr.name, price: pc.price, cost: pr.cost, qty: 1, discount: 0, saleId: null };
+        });
+        var sub2 = sum(ls, function (l) { return l.price * l.qty; });
+        var when = new Date(); when.setDate(when.getDate() - d); when.setHours(11 + j * 4, 15 + j * 9, 0, 0);
+        var m2 = ["cash", "wallet", "cash"][(d + j) % 3];
+        var sl = { id: uid("s"), no: nextNo("sale"), ts: when.toISOString(), branchId: br.id, userId: APP.user.id, lines: ls, subtotal: sub2, discount: 0, total: sub2, method: m2, wallet: m2 === "wallet" ? "فودافون كاش" : "", customer: custNames[(d + j) % custNames.length], note: "" };
+        ls.forEach(function (l) { l.saleId = sl.id; });
+        APP.db.sales.push(sl);
+        APP.db.entries.push({ id: uid("e"), ts: sl.ts, branchId: br.id, type: "in", cat: "وارد", amount: sl.total, note: "فاتورة #" + sl.no, ref: sl.id, userId: APP.user.id });
+      }
+    }
+    /* purchase invoices (توريد) with their barcodes */
+    var supList = APP.db.suppliers.map(function (x) { return x.id; });
+    for (var rr = 0; rr < 2; rr++) {
+      var rlines = [];
+      APP.db.products.slice(rr * 3, rr * 3 + 2).forEach(function (p) {
+        var qty = 3 + rr;
+        var codes = [];
+        for (var k = 0; k < qty; k++) {
+          var pc2 = { id: uid("pc"), code: nextPieceCode(), productId: p.id, price: p.price, branchId: br.id, status: "in", createdAt: nowISO() };
+          APP.db.pieces.push(pc2); codes.push(pc2.code);
+        }
+        rlines.push({ productId: p.id, name: p.name, qty: qty, cost: p.cost, codes: codes });
+      });
+      var rno = nextNo("receipt");
+      var rtot = rlines.reduce(function (a, l) { return a + l.cost * l.qty; }, 0);
+      var rts = new Date(Date.now() - (rr + 1) * 26 * 3600000).toISOString();
+      var rec = { id: uid("rc"), no: rno, ts: rts, supplierId: supList[rr] || "", supplierName: "", branchId: br.id, lines: rlines, total: rtot, userId: APP.user.id };
+      APP.db.receipts.push(rec);
+      APP.db.entries.push({ id: uid("e"), ts: rts, branchId: br.id, type: "out", cat: "صادر", amount: rtot, note: "فاتورة توريد " + rno, ref: rec.id, userId: APP.user.id });
+    }
+    /* a couple more expenses */
+    [["مصاريف تشغيل", 450, "كهرباء المحل"], ["صادر", 900, "قطع غيار صيانة"]].forEach(function (e) {
+      APP.db.entries.push({ id: uid("e"), ts: new Date(Date.now() - 2 * 86400000).toISOString(), branchId: br.id, type: "out", cat: e[0], amount: e[1], note: e[2], ref: "", userId: APP.user.id });
     });
     save();
   }

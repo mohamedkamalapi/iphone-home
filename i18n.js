@@ -10,7 +10,7 @@
     "كل الفروع": "All branches", "تسجيل الخروج": "Log out", "خروج": "Log out", "النسخة": "Version",
     "المالك": "Owner", "كاشير": "Cashier", "فني صيانة": "Technician", "مستخدم": "User",
     /* --- suppliers / receipts / accounts sides --- */
-    "الموردون": "Suppliers", "الاستلامات": "Stock receipts", "استلام بضاعة": "Receive stock",
+    "الموردون": "Suppliers", "الفواتير": "Invoices", "فاتورة توريد": "Purchase invoice",
     "العملاء": "Customers", "كشف الموردين": "Suppliers list", "كشف العملاء": "Customers list",
     "تحميل الباركودات": "Download barcodes", "طباعة كل الباركودات": "Print all barcodes",
     "اسم المورد": "Supplier name", "بدون مورد": "No supplier", "التكلفة": "Cost",
@@ -18,7 +18,7 @@
     "الوارد": "Incoming", "الصادر": "Outgoing", "حركة واردة": "Incoming", "حركة صادرة": "Outgoing",
     "المورد": "Supplier", "الاستلام": "Receipt", "استلام جديد": "New receipt",
         /* --- home wall --- */
-    "النهاردة": "Today", "فواتير": "invoices", "متابعة الفاتورة": "Open invoice",
+    "اليوم": "Today", "فواتير": "invoices", "متابعة الفاتورة": "Open invoice",
     "مسح باركود": "Scan barcode", "متاح": "in stock", "الفاتورة": "Invoice",
     /* --- common --- */
     "إلغاء": "Cancel", "إغلاق": "Close", "تم": "Done", "حفظ": "Save", "فتح": "Open", "الكل": "All",
@@ -191,7 +191,7 @@
     [/^(\d+) جهاز في انتظار التسليم$/, function (m) { return m[1] + " devices awaiting pickup"; }],
     [/^(\d+) صنف رصيده قرب يخلص$/, function (m) { return m[1] + " products running low"; }],
     [/^(\d+) صنف خلص من المخزن$/, function (m) { return m[1] + " products out of stock"; }],
-    [/^(\d+) جهاز على الكونتر · (\d+) دخلوا النهاردة · (\d+) تم تسليمهم$/, function (m) { return m[1] + " on the counter · " + m[2] + " received today · " + m[3] + " delivered"; }],
+    [/^(\d+) جهاز على الكونتر · (\d+) دخلوا اليوم · (\d+) تم تسليمهم$/, function (m) { return m[1] + " on the counter · " + m[2] + " received today · " + m[3] + " delivered"; }],
     [/^(\d+) جهاز تم تسليمه$/, function (m) { return m[1] + " devices delivered"; }],
     [/^فاتورة #(\d+) · (\d+) صنف$/, function (m) { return "Invoice #" + m[1] + " · " + m[2] + " items"; }],
     [/^فاتورة #(\d+)$/, function (m) { return "Invoice #" + m[1]; }],
